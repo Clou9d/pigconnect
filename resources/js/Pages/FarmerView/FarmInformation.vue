@@ -42,9 +42,9 @@
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     </svg>
                   </div>
-                  <div>
+                  <div class="w-full">
                     <p class="text-sm font-medium text-emerald-800">Current Location</p>
-                    <p class="text-emerald-900 font-semibold truncate">{{ address }}</p>
+                    <p class="text-emerald-900 font-semibold break-words overflow-auto max-h-20" style="word-break: break-word; hyphens: auto;">{{ address }}</p>
                   </div>
                 </div>
               </div>
@@ -56,9 +56,9 @@
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                     </svg>
                   </div>
-                  <div>
+                  <div class="w-full">
                     <p class="text-sm font-medium text-blue-800">Feeding Type</p>
-                    <p class="text-blue-900 font-semibold">{{ feedingType || 'Not set' }}</p>
+                    <p class="text-blue-900 font-semibold break-words">{{ feedingType || 'Not set' }}</p>
                   </div>
                 </div>
               </div>
@@ -133,6 +133,8 @@
                           id="feedingType" 
                           v-model="feedingType" 
                           class="w-full px-4 py-3 bg-white border-2 border-gray-200 text-gray-800 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 appearance-none"
+                          :class="{ 'border-red-500': !feedingType }"
+                          required
                         >
                           <option value="">Select feeding type...</option>
                           <option value="feed">Commercial Feed</option>
@@ -157,6 +159,8 @@
                           max="10"
                           placeholder="e.g., 3"
                           class="w-full px-4 py-3 bg-white border-2 border-gray-200 text-gray-800 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 pl-12"
+                          :class="{ 'border-red-500': !frequencyOfFeeding }"
+                          required
                         />
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3">
                           <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,7 +220,7 @@ import { ref, reactive, onMounted, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 const feedingType = ref('');
-const frequencyOfFeeding = ref(0);
+const frequencyOfFeeding = ref('');
 const location = reactive({
   lat: 14.5995, // Default to Philippines coordinates
   lng: 120.9842
@@ -235,7 +239,7 @@ const loadGoogleMapsScript = () => {
     }
 
     const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyCL_IiN0vAn1y3Z_ZttsmYwi4R1fgXD1zU&libraries=places&loading=async`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc&callback=console.debug&libraries=places&loading=async`;
     script.async = true;
     script.defer = true;
     
@@ -250,13 +254,12 @@ const loadGoogleMapsScript = () => {
 
 const fetchFarmInformation = async () => {
   try {
-    const response = await fetch('/api/pigfarminformation', {
+     const response = await fetch('/api/pigfarminformation', {
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
       },
-      credentials: 'include'
+      credentials: 'include' // Include cookies
     });
     if (!response.ok) {
       throw new Error('Network response was not ok');
@@ -265,8 +268,15 @@ const fetchFarmInformation = async () => {
     console.log(data);
   
     if (data && data.latitude != null && data.longitude != null) {
-      feedingType.value = data.feeding_type;
-      frequencyOfFeeding.value = data.frequency_of_feeding;
+      feedingType.value = data.feeding_type || '';
+      
+      // Make sure frequency_of_feeding is converted to string for v-model to work properly with number input
+      if (data.frequency_of_feeding !== null && data.frequency_of_feeding !== undefined) {
+        console.log('Setting frequencyOfFeeding from API:', data.frequency_of_feeding);
+        frequencyOfFeeding.value = String(data.frequency_of_feeding);
+      } else {
+        frequencyOfFeeding.value = '';
+      }
       
       // Validate coordinates before setting
       const lat = parseFloat(data.latitude);
@@ -300,7 +310,7 @@ const reverseGeocode = async (lat, lng) => {
     return;
   }
 
-  const apiKey = 'AIzaSyCL_IiN0vAn1y3Z_ZttsmYwi4R1fgXD1zU';
+  const apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
 
   try {
@@ -324,7 +334,7 @@ const geocodeAddress = async (address) => {
     return;
   }
 
-  const apiKey = 'AIzaSyCL_IiN0vAn1y3Z_ZttsmYwi4R1fgXD1zU';
+  const apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
   const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
 
   try {
@@ -409,33 +419,103 @@ const initMap = () => {
 
 const submitForm = async () => {
   try {
+    // Form validation
+    const errors = [];
+    
+    if (!feedingType.value) {
+      errors.push("The feeding type field is required.");
+    }
+    
+    // Check for empty, non-numeric, or negative values
+    console.log("Validating frequencyOfFeeding:", frequencyOfFeeding.value, typeof frequencyOfFeeding.value);
+    
+    // Convert to number and check if it's valid
+    const feedingFreq = Number(frequencyOfFeeding.value);
+    // Only add error if it's truly invalid (empty, NaN, or <= 0)
+    if (frequencyOfFeeding.value === '' || isNaN(feedingFreq) || feedingFreq <= 0) {
+      errors.push("The frequency of feeding field is required and must be a positive number.");
+    }
+    
+    // If there are errors, display them and stop the submission
+    if (errors.length > 0) {
+      console.error('Validation errors:', errors);
+      alert('Please fill in all required fields:\n' + errors.join('\n'));
+      return;
+    }
+    
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    const response = await fetch('/api/pigfarminformation', {
+    
+    // Format your request data properly
+    // Ensure frequency_of_feeding is properly converted to a number
+    let frequencyValue = null;
+    if (frequencyOfFeeding.value !== '' && !isNaN(Number(frequencyOfFeeding.value))) {
+      frequencyValue = parseInt(frequencyOfFeeding.value, 10);
+    }
+    
+    const requestData = {
+      feeding_type: feedingType.value,
+      frequency_of_feeding: frequencyValue, // Properly processed value
+      latitude: location.lat,
+      longitude: location.lng,
+      address: address.value
+    };
+    
+    console.log('Submitting data:', requestData, 'Original values:', {
+      feedingType: feedingType.value,
+      frequencyOfFeeding: frequencyOfFeeding.value,
+      frequencyConverted: frequencyValue
+    });
+    
+     const response = await fetch('/api/pigfarminformation', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': csrfToken,
-        'Authorization': `Bearer ${localStorage.getItem('token')}` // Ensure the token is sent with the request
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
       },
-      body: JSON.stringify({
-        feedingType: feedingType.value,
-        frequencyOfFeeding: frequencyOfFeeding.value,
-        location: location,
-        address: address.value // Include the address in the form submission
-      })
+      credentials: 'include', // Important! This sends cookies with the request
+      body: JSON.stringify(requestData)
     });
 
     if (!response.ok) {
-      throw new Error('Network response was not ok');
+      // Log the actual response for debugging
+      const errorText = await response.text();
+      console.error('Server response:', errorText);
+      
+      // Try to parse error response as JSON if possible
+      try {
+        const errorData = JSON.parse(errorText);
+        if (errorData.errors) {
+          // Display validation errors from server
+          const serverErrors = Object.values(errorData.errors).flat();
+          alert('Server validation errors:\n' + serverErrors.join('\n'));
+        } else if (errorData.message) {
+          // Check if it's an SSL certificate error
+          if (errorData.message.includes('SSL certificate problem')) {
+            alert('Error connecting to Google Maps API due to SSL certificate issue. Your form data is correct, but there is a connection issue with the Google Maps service.');
+          } else if (errorData.error) {
+            alert('Error: ' + errorData.error);
+          } else {
+            alert('Error: ' + errorData.message);
+          }
+        } else {
+          throw new Error(`Server responded with ${response.status}: ${response.statusText}`);
+        }
+      } catch (parseError) {
+        // If not JSON, show the raw error
+        alert(`Error submitting form: ${response.status} ${response.statusText}`);
+      }
+      
+      throw new Error(`Server responded with ${response.status}: ${response.statusText}`);
     }
 
     const data = await response.json();
     console.log('Form submitted successfully:', data);
-    // Re-fetch the farm information to reflect the updated details
-    await fetchFarmInformation();
+    alert('Farm information saved successfully!');
     window.location.reload();
   } catch (error) {
     console.error('Error submitting form:', error);
+    // Display an error message to the user
   }
 };
 

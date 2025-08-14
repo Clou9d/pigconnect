@@ -13,6 +13,8 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import StandardScaler
 import os
 import openai
+from dotenv import load_dotenv
+load_dotenv()  # This loads variables from .env
 
 
 # Configure logging

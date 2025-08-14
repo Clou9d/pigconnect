@@ -19,7 +19,7 @@ class MessageNotificationController extends Controller
         
         // Get unread messages from the last 24 hours
         $notifications = ChatMessage::where('receiver_id', $user->id)
-            ->where('read', false)
+            ->where('isRead', false)
             ->where('created_at', '>=', now()->subDay())
             ->with('sender')
             ->orderBy('created_at', 'desc')
@@ -42,7 +42,7 @@ class MessageNotificationController extends Controller
         });
 
         $unreadCount = ChatMessage::where('receiver_id', $user->id)
-            ->where('read', false)
+            ->where('isRead', false)
             ->count();
 
         // Debug log
@@ -61,7 +61,7 @@ class MessageNotificationController extends Controller
             ->first();
 
         if ($message) {
-            $message->update(['read' => true]);
+            $message->update(['isRead' => true]);
             return response()->json(['success' => true]);
         }
 

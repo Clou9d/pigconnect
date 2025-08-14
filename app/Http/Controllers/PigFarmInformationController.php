@@ -36,18 +36,27 @@ class PigFarmInformationController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'feedingType' => 'required|string',
-            'frequencyOfFeeding' => 'required|string',
-
+            'feeding_type' => 'required|string',
+            'frequency_of_feeding' => 'required|integer|min:1',
             'address' => 'required|string'
         ]);
 
-        $apiKey = 'AIzaSyAPE3z_ByaGmKAwUDjUPFP6ZEZyyWmKvTY';
+        $apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
         $geocodeUrl = "https://maps.googleapis.com/maps/api/geocode/json?address=" . urlencode($request->address) . "&key=" . $apiKey;
 
-        $response = Http::get($geocodeUrl);
-        if ($response->failed()) {
-            return response()->json(['error' => 'Failed to geocode address'], 500);
+        try {
+            // Disable SSL verification for local development
+            $response = Http::withOptions([
+                'verify' => false, // Disable SSL verification
+            ])->get($geocodeUrl);
+            
+            if ($response->failed()) {
+                return response()->json(['error' => 'Failed to geocode address'], 500);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Error connecting to Google Maps API: ' . $e->getMessage()
+            ], 500);
         }
 
         $data = $response->json();
@@ -59,8 +68,8 @@ class PigFarmInformationController extends Controller
 
         $data = [
             'user_id' => $request->user()->id,
-            'feeding_type' => $request->feedingType,
-            'frequency_of_feeding' => $request->frequencyOfFeeding,
+            'feeding_type' => $request->feeding_type,
+            'frequency_of_feeding' => $request->frequency_of_feeding,
             'address' => $request->address,
             'latitude' => $position['lat'],
             'longitude' => $position['lng'],

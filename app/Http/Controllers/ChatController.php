@@ -62,8 +62,8 @@ class ChatController extends Controller
         // Mark all messages from this user as read
         ChatMessage::where('sender_id', $userId)
             ->where('receiver_id', $currentUser->id)
-            ->where('read', false)
-            ->update(['read' => true]);
+            ->where('isRead', false)
+            ->update(['isRead' => true]);
 
         $messages = ChatMessage::where(function ($query) use ($currentUser, $userId) {
             $query->where('sender_id', $currentUser->id)

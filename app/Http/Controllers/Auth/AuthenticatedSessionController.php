@@ -74,7 +74,7 @@ class AuthenticatedSessionController extends Controller
                 'user_id' => $user->id,
             ]);
         }
-    
+        
         if ($user->role === 'admin') {
             // If the user is an admin, redirect to the admin dashboard
             return redirect()->intended(route('admin.dashboard', false));

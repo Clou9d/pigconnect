@@ -329,7 +329,7 @@ const reverseGeocode = async (lat, lng) => {
     return;
   }
 
-  const apiKey = 'AIzaSyC7qjUE5KQyJJkjvXGpsf-MeKVTbGXt490';
+  const apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
 
   try {
@@ -353,7 +353,7 @@ const geocodeAddress = async (address) => {
     return;
   }
 
-  const apiKey = 'AIzaSyCL_IiN0vAn1y3Z_ZttsmYwi4R1fgXD1zU';
+  const apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
   const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`;
 
   try {
@@ -489,7 +489,7 @@ const loadGoogleMapsScript = () => {
     }
 
     const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyCL_IiN0vAn1y3Z_ZttsmYwi4R1fgXD1zU&libraries=places&loading=async`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.VUE_APP_GOOGLE_MAPS_API_KEY}&libraries=places&loading=async`;
     script.async = true;
     script.defer = true;
     

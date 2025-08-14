@@ -346,13 +346,15 @@ const fetchFarmDetails = async (userId) => {
     const farmDetails = await response.json();
     selectedPig.value.id = farmDetails.id;
     selectedPig.value.owner = farmDetails.owner_name;
-
-    selectedPig.value.location = farmDetails.location;
     const latitude = parseFloat(farmDetails.latitude);
     const longitude = parseFloat(farmDetails.longitude);
     if (isFinite(latitude) && isFinite(longitude)) {
+      // Reverse geocode to get address
+      const address = await reverseGeocode(latitude, longitude);
+      selectedPig.value.location = address;
       initMap(latitude, longitude);
     } else {
+      selectedPig.value.location = farmDetails.location;
       console.error('Invalid latitude or longitude:', latitude, longitude);
       alert('Invalid location data');
     }
@@ -441,6 +443,24 @@ const initMap = (latitude, longitude) => {
     title: "Pig Location",
   });
 };
+
+// Reverse geocode function using Google Maps API
+async function reverseGeocode(lat, lng) {
+  const apiKey = 'AIzaSyCPttA2kTZWv_8LnzSnkYvU1MlQz17uizc';
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Network response was not ok');
+    const data = await response.json();
+    if (data.results && data.results.length > 0) {
+      return data.results[0].formatted_address;
+    }
+    return '';
+  } catch (error) {
+    console.error('Error in reverse geocoding:', error);
+    return '';
+  }
+}
 
 onMounted(() => {
   fetchRecommendations();

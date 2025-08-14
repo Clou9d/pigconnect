@@ -59,6 +59,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/chatlist', [ChatController::class, 'chatList'])->name('chat.list');
     Route::get('/chat/{userId}', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [ChatController::class, 'store'])->name('chat.store');
+    Route::post('/chat/mark-as-read', [ChatController::class, 'markAsRead']);
     Route::get('/chat/messages/{userId}', [ChatController::class, 'getMessages'])->name('chat.getMessages');
 });
 

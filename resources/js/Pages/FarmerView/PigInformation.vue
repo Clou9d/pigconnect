@@ -26,15 +26,28 @@
                     <p class="text-gray-600">{{ pigs.length }} pigs in your farm</p>
                   </div>
                 </div>
-                <button 
-                  @click="showModal = true" 
-                  class="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-6 py-3 rounded-xl hover:from-emerald-700 hover:to-emerald-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 font-medium"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                  </svg>
-                  Add New Pig
-                </button>
+                <div class="flex items-center gap-3">
+                  <button 
+                    @click="showModal = true" 
+                    class="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-6 py-3 rounded-xl hover:from-emerald-700 hover:to-emerald-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 font-medium"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add New Pig
+                  </button>
+                  <button 
+                    @click="fetchPigs" 
+                    class="flex items-center gap-2 bg-emerald-100 text-emerald-700 px-3 py-3 rounded-xl hover:bg-emerald-200 transition-all duration-200"
+                    :class="{ 'animate-spin': isLoading }"
+                    :disabled="isLoading"
+                    title="Refresh Data"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -140,11 +153,35 @@
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div> 
 
             <!-- Card View for Mobile -->
             <div class="md:hidden space-y-4">
-              <div v-for="pig in pigs" :key="pig.pigId" class="bg-white rounded-lg shadow-md overflow-hidden">
+              <!-- Loading State -->
+              <div v-if="isLoading" class="bg-white rounded-lg shadow-md p-8 text-center">
+                <div class="animate-pulse flex flex-col items-center">
+                  <div class="rounded-full bg-emerald-100 h-20 w-20"></div>
+                  <div class="h-4 bg-emerald-100 rounded w-3/4 mt-4"></div>
+                  <div class="h-4 bg-emerald-100 rounded w-1/2 mt-2"></div>
+                  <div class="h-4 bg-emerald-100 rounded w-5/6 mt-2"></div>
+                </div>
+                <p class="text-gray-500 mt-4">Loading pigs...</p>
+              </div>
+              
+              <!-- Error State -->
+              <div v-else-if="hasError" class="bg-white rounded-lg shadow-md p-8 text-center">
+                <svg class="w-16 h-16 mx-auto text-red-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h3 class="text-lg font-medium text-gray-700 mb-2">Error Loading Data</h3>
+                <p class="text-gray-500 mb-4">There was a problem loading your pig data.</p>
+                <button @click="fetchPigs" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors">
+                  Try Again
+                </button>
+              </div>
+              
+              <!-- Pig Cards -->
+              <div v-else-if="pigs.length > 0" v-for="pig in pigs" :key="pig.pigId" class="bg-white rounded-lg shadow-md overflow-hidden">
                 <div class="p-4 border-b border-gray-200">
                   <div class="flex items-center space-x-4">
                     <img 
@@ -219,6 +256,22 @@
                     </button>
                   </div>
                 </div>
+              </div>
+              <div v-else class="bg-white rounded-lg shadow-md p-8 text-center">
+                <svg class="w-16 h-16 mx-auto text-emerald-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <h3 class="text-lg font-medium text-gray-700 mb-2">No Pigs Found</h3>
+                <p class="text-gray-500 mb-4">You haven't added any pigs to your inventory yet.</p>
+                <button 
+                  @click="showModal = true" 
+                  class="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Add Your First Pig
+                </button>
               </div>
             </div>
 
@@ -704,6 +757,8 @@ import { ref, reactive, onMounted } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 
 const pigs = ref([]);
+const isLoading = ref(true);
+const hasError = ref(false);
 const showModal = ref(false);
 const showEditModal = ref(false);
 const showVaccinationModal = ref(false);
@@ -836,6 +891,8 @@ const submitForm = async () => {
 };
 
 const fetchPigs = async () => {
+  isLoading.value = true;
+  hasError.value = false;
   try {
     const response = await fetch('/api/pigs', {
       headers: {
@@ -850,8 +907,12 @@ const fetchPigs = async () => {
     }
     const data = await response.json();
     pigs.value = data;
+    console.log('Pigs loaded:', data.length);  // Debugging log
   } catch (error) {
     console.error('Error fetching pigs:', error);
+    hasError.value = true;
+  } finally {
+    isLoading.value = false;
   }
 };
 const viewVaccinationRecords = async (pigId) => {
